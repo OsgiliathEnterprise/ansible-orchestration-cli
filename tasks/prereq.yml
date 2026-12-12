@@ -9,9 +9,5 @@
     - kernel-debug-modules
     - openssl
     - git
-  become: True
-
-- name: Prereq | install pip dependencies
-  ansible.builtin.pip:
-    name: kubernetes
+    - python3-kubernetes
   become: True
