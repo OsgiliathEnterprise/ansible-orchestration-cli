@@ -9,7 +9,7 @@
       become: true
 - name: Prepare IDM
   hosts:
-    - idm.osgiliath.test
+    - ipaservers
   roles:
     - role: tcharl.freeipa_server
   vars:
@@ -18,13 +18,13 @@
     skip_nameserver_assert: True
     preferred_nic: "ens5"
     idm_preferred_nic: "ens5"
-    company_domain: osgiliath.test
+    company_domain: "{{ lookup('env', 'MOLECULE_DOMAIN') | default('orchcli.test', true) }}"
     company_realm_password: '123ADMin'
     company_ad_password: '123ADmPass'
 - name: Prepare IPA clients
   hosts:
-    - master.osgiliath.test
-    - node1.osgiliath.test
+    - kube_master
+    - kube_node
   roles:
     - role: tcharl.ansible_securehost
   vars:
@@ -33,7 +33,7 @@
     skip_hostname_assert: True
     skip_nameserver_assert: True
     preferred_nic: "ens5"
-    company_domain: osgiliath.test
+    company_domain: "{{ lookup('env', 'MOLECULE_DOMAIN') | default('orchcli.test', true) }}"
     idm_preferred_nic: "ens5"
     company_realm_password: '123ADMin'
     company_ad_password: '123ADmPass'
@@ -49,7 +49,7 @@
     skip_nameserver_assert: True
     preferred_nic: "ens5"
     idm_preferred_nic: "ens5"
-    company_domain: osgiliath.test
+    company_domain: "{{ lookup('env', 'MOLECULE_DOMAIN') | default('orchcli.test', true) }}"
     company_realm_password: '123ADMin'
     company_ad_password: '123ADmPass'
 
@@ -74,7 +74,7 @@
     preferred_nic: "ens5"
     idm_preferred_nic: "ens5"
     master_preferred_nic: "ens5"
-    company_domain: osgiliath.test
+    company_domain: "{{ lookup('env', 'MOLECULE_DOMAIN') | default('orchcli.test', true) }}"
     company_realm_password: '123ADMin'
     company_ad_password: '123ADmPass'
     kube_firewall_zone: 'internal'

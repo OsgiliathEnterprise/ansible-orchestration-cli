@@ -5,7 +5,7 @@
   roles:
     - role: tcharl.ansible_orchestration_cli
   vars:
-    # optional if default kube_context: system:node:master.osgiliath.test@kubernetes
+    # optional if default kube_context: system:node:master.<domain>@kubernetes
     # orchestrator_client_cert_path: /home/kubecreds/kubeadm.crt
     # orchestrator_client_key_path: /home/kubecreds/kubeadm.pem
     standalone_role: False

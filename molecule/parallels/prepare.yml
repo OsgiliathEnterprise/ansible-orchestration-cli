@@ -9,7 +9,7 @@
       become: true
 - name: Prepare IDM
   hosts:
-    - idm.osgiliath.test
+    - ipaservers
   roles:
     - role: tcharl.freeipa_server
   vars:
@@ -18,13 +18,13 @@
     skip_nameserver_assert: True
     preferred_nic: "enp0s5"
     idm_preferred_nic: "enp0s5"
-    company_domain: osgiliath.test
+    company_domain: "{{ lookup('env', 'MOLECULE_DOMAIN') | default('orchcli.test', true) }}"
     company_realm_password: '123ADMin'
     company_ad_password: '123ADmPass'
 - name: Prepare secure the hosts
   hosts:
-    - master.osgiliath.test
-    - node1.osgiliath.test
+    - kube_master
+    - kube_node
   roles:
     - role: tcharl.ansible_securehost
   vars:
@@ -34,7 +34,7 @@
     skip_nameserver_assert: True
     preferred_nic: "enp0s5"
     idm_preferred_nic: "enp0s5"
-    company_domain: osgiliath.test
+    company_domain: "{{ lookup('env', 'MOLECULE_DOMAIN') | default('orchcli.test', true) }}"
     company_realm_password: '123ADMin'
     company_ad_password: '123ADmPass'
 - name: Prepare namesservers
@@ -49,7 +49,7 @@
     skip_nameserver_assert: True
     preferred_nic: "enp0s5"
     idm_preferred_nic: "enp0s5"
-    company_domain: osgiliath.test
+    company_domain: "{{ lookup('env', 'MOLECULE_DOMAIN') | default('orchcli.test', true) }}"
     company_realm_password: '123ADMin'
     company_ad_password: '123ADmPass'
 - name: configure containerization prereq # Execute master and nodes at the same time: one fact is created by the master and reused by nodes
@@ -73,7 +73,7 @@
     preferred_nic: "enp0s5"
     idm_preferred_nic: "enp0s5"
     master_preferred_nic: "enp0s5"
-    company_domain: osgiliath.test
+    company_domain: "{{ lookup('env', 'MOLECULE_DOMAIN') | default('orchcli.test', true) }}"
     company_realm_password: '123ADMin'
     company_ad_password: '123ADmPass'
     kube_firewall_zone: 'internal'

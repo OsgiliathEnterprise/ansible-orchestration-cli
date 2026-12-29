@@ -23,7 +23,7 @@ driver:
   provider:
     name: parallels
 platforms:
-  - name: idm.osgiliath.test
+  - name: idm.${MOLECULE_DOMAIN:-orchcli.test}
     box: ${TESTBOX:-bento/fedora-43}
     provider_options:
       cpus: 2
@@ -34,7 +34,7 @@ platforms:
         network_name: private_network
     groups:
       - ipaservers
-  - name: master.osgiliath.test
+  - name: master.${MOLECULE_DOMAIN:-orchcli.test}
     box: ${TESTBOX:-bento/fedora-43}
     provider_options:
       cpus: 2
@@ -46,7 +46,7 @@ platforms:
     groups:
       - ipaclients
       - kube_master
-  - name: node1.osgiliath.test
+  - name: node1.${MOLECULE_DOMAIN:-orchcli.test}
     box: ${TESTBOX:-bento/fedora-43}
     provider_options:
       cpus: 2

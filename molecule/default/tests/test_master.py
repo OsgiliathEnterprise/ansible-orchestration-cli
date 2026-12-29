@@ -1,5 +1,9 @@
 """Role testing files using testinfra."""
-testinfra_hosts = ["master.osgiliath.test"]
+import testinfra.utils.ansible_runner
+import os
+testinfra_hosts = testinfra.utils.ansible_runner.AnsibleRunner(
+    os.environ["MOLECULE_INVENTORY_FILE"]
+).get_hosts("kube_master")
 
 
 def test_namespace_is_created(host):
