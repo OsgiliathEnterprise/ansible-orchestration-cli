@@ -1,0 +1,48 @@
+= Role Variables Reference (`tcharl.ansible_orchestration_cli`)
+:description: Default configuration variables for tcharl.ansible_orchestration_cli extracted from defaults/main.yml plus descriptor_sets and PKI path defaults.
+
+[.lead]
+Top-level default variables defined in `ansible/roles/tcharl.ansible_orchestration_cli/defaults/main.yml`, alongside optional `descriptor_sets` inventory parameters and internal control-plane credential paths (`vars/main.yml`).
+
+// BEGIN AUTO-GENERATED: variables:tcharl.ansible_orchestration_cli -- do not edit between markers
+[cols="2,2,3",options="header"]
+|===
+|Variable |Default |Comment
+
+|`kube_masters_group` |`kube_master` |defaults properties
+|`standalone_role` |`Yes` |-
+|`kind` |`local` |-
+|`helm_install` |`Yes` |-
+|===
+// END AUTO-GENERATED
+
+== Optional Inventory & Credential Parameters
+
+[cols="2,2,4",options="header"]
+|===
+|Parameter |Default |Description
+
+|`descriptor_sets`
+|`[]` *(omitted)*
+|Optional list of manifest bundles (`kind`: `git`, `url`, or `targz`; `url`; optional `branch`; and `descriptors: [{path, namespace?}]`) applied on `kube_master` via `kubernetes.core.k8s`.
+
+|`kube_context`
+|`kubernetes-admin@kubernetes`
+|Kubeconfig context passed to `kubernetes.core.k8s` when applying `descriptor_sets`.
+
+|`skip_master_check`
+|`false` *(omitted)*
+|When `true`, runs `kube-master-tasks.yml` even if the target host is not in `kube_masters_group` (used in isolated Molecule scenarios).
+
+|`kube_config_path`
+|`/etc/kubernetes/admin.conf`
+|Control-plane kubeconfig path (`vars/main.yml`).
+
+|`kube_cacert_path`
+|`/etc/kubernetes/pki/ca.crt`
+|Cluster CA bundle path (`vars/main.yml`).
+
+|`kube_sysadmin_client_cert_path` / `kube_sysadmin_client_key_path`
+|`/home/kubecreds/kubeadm.crt` / `/home/kubecreds/kubeadm.pem`
+|FreeIPA CA #2 cluster-admin client certificate and key created by xref:orchestration::index.adoc[`tcharl.ansible_orchestration`].
+|===

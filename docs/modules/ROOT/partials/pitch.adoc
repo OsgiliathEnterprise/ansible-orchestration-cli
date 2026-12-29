@@ -1,0 +1,1 @@
+**Equips the `kube_master` control plane with Helm 3, Kustomize, `python3-kubernetes`, and declarative manifest ingestion (`tcharl.ansible_orchestration_cli`)** — preparing the cluster control plane for downstream `cert-manager` (`tcharl.kube_certmanager`) and Istio service mesh (`tcharl.servicemesh`) chart deployments.

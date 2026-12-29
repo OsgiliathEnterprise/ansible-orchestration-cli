@@ -1,0 +1,32 @@
+= Helm 3, Kustomize & Descriptor-Set Architecture
+:description: Internal task pipeline of tcharl.ansible_orchestration_cli: host Python/Git prerequisites, Helm 3 and Kustomize installation, and mTLS kubernetes.core.k8s descriptor application.
+:keywords: helm-install.yml, descriptor-set.yml, kubernetes.core.k8s kubeadm.crt, tcharl.ansible_orchestration_cli architecture
+
+[.lead]
+`tcharl.ansible_orchestration_cli` executes exclusively on hosts belonging to `kube_masters_group` (default `kube_master`, unless `skip_master_check` is set) and reuses the control-plane PKI artifacts created by xref:orchestration::index.adoc[`tcharl.ansible_orchestration`].
+
+image::architecture.svg[tcharl.ansible_orchestration_cli runtime architecture]
+
+== Execution Stages
+
+=== 1. Control-Plane System & Python Dependencies (`tasks/prereq.yml`)
+
+Ensures `kube_master` has the OS packages required by Helm charts, Git checkouts, TLS inspection, and Ansible's `kubernetes.core` collection:
+
+* `python3-kubernetes` (Python client consumed by `kubernetes.core.k8s` and `kubernetes.core.helm`)
+* `git` and `openssl` (required by Helm installer scripts and Git-backed `descriptor_sets`)
+* `kernel-modules` and `kernel-debug-modules`
+
+=== 2. Helm 3 & Kustomize Provisioning (`tasks/kube-master-tasks.yml`)
+
+* **Helm 3 (`tasks/helm-install.yml`):** Downloads upstream `get-helm-3` into an ephemeral `tempfile` directory (`0700`), installs `/usr/local/bin/helm`, and reports `changed` only when a new release is installed.
+* **Kustomize:** Runs `install_kustomize.sh` targeting `/usr/bin/kustomize` with `creates: /usr/bin/kustomize` for strict idempotency.
+
+=== 3. Declarative `descriptor_sets` Engine (`tasks/descriptor-set.yml` & `kube-apply.yml`)
+
+When `descriptor_sets` is defined and non-empty, the role creates a fresh temporary workspace per set, fetches the manifest bundle according to `descriptor_set.kind` (`git`, `url`, or `targz` with `--strip-components=1`), and applies each entry in `descriptor_set.descriptors` via `kubernetes.core.k8s` (`retries: 10`, `delay: 10`):
+
+* `kubeconfig`: `/etc/kubernetes/admin.conf`
+* `ca_cert`: `/etc/kubernetes/pki/ca.crt`
+* `client_cert` / `client_key`: `/home/kubecreds/kubeadm.crt` and `/home/kubecreds/kubeadm.pem`
+* `context`: `kube_context | default('kubernetes-admin@kubernetes')`

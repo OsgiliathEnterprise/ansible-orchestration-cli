@@ -1,0 +1,63 @@
+= Provision Helm 3 & Apply Descriptor Sets
+:page-persona: user
+:description: How to install Helm 3, Kustomize, and python3-kubernetes on kube_master and optionally apply Git, URL, or tarball Kubernetes manifests with tcharl.ansible_orchestration_cli.
+:keywords: install helm 3 ansible, apply kubernetes descriptors ansible, kustomize kube_master, tcharl.ansible_orchestration_cli how-to
+
+[.lead]
+This guide shows how to provision Helm 3, Kustomize, and `python3-kubernetes` on `kube_master` for downstream `cert-manager` and Istio deployments, and how to apply optional declarative Kubernetes manifest bundles (`descriptor_sets`).
+
+== Prerequisites
+
+* `kube_master` is converged with xref:orchestration::index.adoc[`tcharl.ansible_orchestration`] so `/etc/kubernetes/admin.conf`, `/etc/kubernetes/pki/ca.crt`, and `/home/kubecreds/kubeadm.{crt,pem}` exist.
+* You have access to `ansible/inventories/configure-vms/` and `.vault_pass.txt`.
+
+== Steps
+
+=== 1. Configure `kube_master` CLI & Optional `descriptor_sets`
+
+By default, no extra variables are needed to install Helm 3, Kustomize, and `python3-kubernetes` on `kube_master` (`helm_install: Yes`).
+
+If you also want `tcharl.ansible_orchestration_cli` to apply external Kubernetes manifests automatically after Helm and Kustomize are installed, declare `descriptor_sets` in `ansible/inventories/configure-vms/group_vars/kube_master/vars.yml`:
+
+[source,yaml]
+----
+helm_install: Yes
+descriptor_sets:
+  - kind: git
+    url: https://github.com/example/platform-descriptors.git
+    branch: main
+    descriptors:
+      - path: namespaces/apps.yml
+      - path: workloads/config.yml
+        namespace: apps
+----
+
+Supported `kind` values are:
+
+* `git`: Clones `url` (at optional `branch`) and applies each `descriptors[].path`.
+* `targz`: Downloads and extracts a `.tar.gz` archive (`--strip-components=1`) before applying each `descriptors[].path`.
+* `url`: Downloads `{{ url }}/{{ branch }}` and applies relative `descriptors[].path` files.
+
+=== 2. Run the Playbook
+
+Execute `osgiliath-configure.yml` from `ansible/`:
+
+[source,bash]
+----
+ansible-playbook -i inventories/configure-vms osgiliath-configure.yml --vault-password-file .vault_pass.txt -K
+----
+
+== Verification
+
+SSH into `kube_master` and verify that Helm 3, Kustomize, and the Python `kubernetes` module are installed and can query the cluster:
+
+[source,bash]
+----
+helm version
+kustomize version
+python3 -c "import kubernetes; print(kubernetes.__version__)"
+sudo KUBECONFIG=/etc/kubernetes/admin.conf helm list -A
+----
+
+* `helm version` outputs a `v3.x` release and `kustomize version` prints the installed binary version at `/usr/bin/kustomize`.
+* `helm list -A` succeeds against `/etc/kubernetes/admin.conf` (and later lists `cert-manager` and Istio releases once downstream roles run; see xref:platform::how/tutorial/deploy-kubernetes-workload-user.adoc[Deploy a Mesh-Enabled Kubernetes Workload]).

@@ -1,0 +1,9 @@
+* xref:index.adoc[Overview (Why · What · How)]
+* xref:toc.adoc[Table of Contents]
+* Why
+** xref:why/explanation/control-plane-cli-separation.adoc[Decoupling Cluster Bootstrap from Helm & Add-On Tooling]
+* What
+** xref:what/explanation/helm-kustomize-descriptor-architecture.adoc[Helm 3, Kustomize & Descriptor-Set Architecture]
+* How
+** xref:how/how-to/provision-helm-and-apply-descriptors-user.adoc[Provision Helm 3 & Apply Descriptor Sets]
+** xref:how/reference/role-variables.adoc[Role Variables Reference]

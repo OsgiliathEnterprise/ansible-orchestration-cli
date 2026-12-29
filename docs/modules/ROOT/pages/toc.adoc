@@ -1,0 +1,18 @@
+= Table of Contents — Helm & Cluster CLI
+:description: Complete Diataxis index for the tcharl.ansible_orchestration_cli Antora documentation fragment.
+
+[.lead]
+Browse all documentation articles for `tcharl.ansible_orchestration_cli` organized by **Why**, **What**, and **How**.
+
+== Why — Value & Rationale
+
+* **Explanation:** xref:why/explanation/control-plane-cli-separation.adoc[Decoupling Cluster Bootstrap from Helm & Add-On Tooling]
+
+== What — Architecture
+
+* **Explanation:** xref:what/explanation/helm-kustomize-descriptor-architecture.adoc[Helm 3, Kustomize & Descriptor-Set Architecture]
+
+== How — Operations & Reference
+
+* **How-To Guide (User):** xref:how/how-to/provision-helm-and-apply-descriptors-user.adoc[Provision Helm 3 & Apply Descriptor Sets]
+* **Reference:** xref:how/reference/role-variables.adoc[Role Variables Reference]

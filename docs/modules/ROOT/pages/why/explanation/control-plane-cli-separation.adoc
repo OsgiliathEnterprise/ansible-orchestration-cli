@@ -1,0 +1,12 @@
+= Decoupling Cluster Bootstrap from Helm & Add-On Tooling
+:description: Why Osgiliath separates Helm 3, Kustomize, and manifest application in tcharl.ansible_orchestration_cli from core Kubernetes PKI bootstrap.
+:keywords: helm 3 ansible separation, cert-manager istio prerequisite, kustomize control plane, tcharl.ansible_orchestration_cli rationale
+
+[.lead]
+In `osgiliath-configure.yml`, `tcharl.ansible_orchestration_cli` runs at step `2.9` on `kube_master` — right after xref:orchestration::index.adoc[`tcharl.ansible_orchestration`] converges the cluster PKI and CNI, and right before `tcharl.kube_certmanager` and `tcharl.servicemesh` deploy platform charts.
+
+== Why Not Bundle Helm & Manifest Apply Inside `tcharl.ansible_orchestration`?
+
+* **Clean separation of node lifecycle vs add-on packaging:** `tcharl.ansible_orchestration` targets *both* `kube_master` and `kube_node` to manage kernel netfilter settings, `containerd`, FreeIPA 3-CA certificate enrollment, and kubelet joins. Helm 3, Kustomize, and `kubernetes.core` Python SDK bindings are only needed on `kube_master` to drive control-plane chart deployments.
+* **Shared prerequisite for `cert-manager` and Istio:** Both `tcharl.kube_certmanager` (which installs the `cert-manager` Helm chart and FreeIPA issuer CRDs) and `tcharl.servicemesh` (which installs Istio control-plane and ingress charts) rely on `helm`, `python3-kubernetes`, and `openssl` being pre-installed on `kube_master`.
+* **Rapid day-2 manifest convergence:** Operators can invoke `tcharl.ansible_orchestration_cli` standalone with `descriptor_sets` to roll out Git-, URL-, or tarball-hosted Kubernetes YAML manifests without re-evaluating node join or CA swap tasks.

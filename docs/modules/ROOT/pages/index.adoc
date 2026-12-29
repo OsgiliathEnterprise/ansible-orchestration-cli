@@ -1,0 +1,39 @@
+= Helm & Cluster CLI (`tcharl.ansible_orchestration_cli`)
+:description: Control-plane Helm 3, Kustomize, python3-kubernetes, and declarative Kubernetes descriptor provisioning on kube_master with tcharl.ansible_orchestration_cli.
+:keywords: ansible helm 3 install, kubernetes kustomize ansible, descriptor_sets kubernetes.core.k8s, tcharl.ansible_orchestration_cli
+
+[.lead]
+include::partial$pitch.adoc[]
+
+== Why — Value & Lifecycle Position
+
+* **Bridges Kubernetes bootstrap (`2.8`) and platform add-ons (`2.10+`):** Runs immediately after xref:orchestration::index.adoc[`tcharl.ansible_orchestration`] (`2.8` → `2.9`) on `kube_master` so `tcharl.kube_certmanager` and `tcharl.servicemesh` (Istio) have a working Helm 3 binary, Kustomize CLI, and `python3-kubernetes` SDK binding.
+* **Fast day-2 manifest iteration:** Decouples Helm/Kustomize tooling and declarative YAML `descriptor_sets` from heavy `kubeadm`/PKI tasks so manifest updates run in seconds.
+* Rationale: xref:why/explanation/control-plane-cli-separation.adoc[Decoupling Cluster Bootstrap from Helm & Add-On Tooling].
+
+== What — Illustrated Architecture
+
+image::architecture.svg[tcharl.ansible_orchestration_cli Helm 3, Kustomize, and descriptor-set execution flow]
+
+`tcharl.ansible_orchestration_cli` installs `python3-kubernetes`, `git`, `openssl`, Helm 3, and `/usr/bin/kustomize` on hosts in `kube_masters_group` (`kube_master`), and optionally fetches and applies remote `descriptor_sets` (`git`, `url`, or `targz`) using the FreeIPA-signed credentials under `/home/kubecreds` and `/etc/kubernetes`. See xref:what/explanation/helm-kustomize-descriptor-architecture.adoc[Helm 3, Kustomize & Descriptor-Set Architecture].
+
+== How — Quick Usage & Configuration
+
+[source,yaml]
+----
+# inventories/configure-vms/group_vars/kube_master/vars.yml
+helm_install: Yes
+descriptor_sets:
+  - kind: git
+    url: https://github.com/example/k8s-manifests.git
+    branch: main
+    descriptors:
+      - path: base/namespace.yml
+      - path: base/configmap.yml
+        namespace: platform-apps
+----
+
+* Step-by-step recipe: xref:how/how-to/provision-helm-and-apply-descriptors-user.adoc[Provision Helm 3 and apply Kubernetes descriptor sets]
+* Prerequisite cluster role: xref:orchestration::index.adoc[Kubernetes Cluster (`tcharl.ansible_orchestration`)]
+* Variables: xref:how/reference/role-variables.adoc[Role variables reference]
+* Full index: xref:toc.adoc[Fragment Table of Contents]
